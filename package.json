@@ -1,0 +1,56 @@
+{
+  "name": "popcorn-party",
+  "productName": "PopcornParty",
+  "version": "2.0.0",
+  "description": "Discord-style watch party: voice chat + shared big screen for movies, YouTube and screen share",
+  "author": "PopcornParty",
+  "main": "desktop/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "desktop": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.popcornparty.app",
+    "productName": "PopcornParty",
+    "copyright": "PopcornParty",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "desktop/**/*",
+      "public/**/*",
+      "server.js",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "PopcornParty-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "PopcornParty-Portable-${version}.${ext}"
+    }
+  },
+  "license": "MIT"
+}

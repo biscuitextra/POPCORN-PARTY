@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PopcornParty 🍿</title>
+  <meta name="theme-color" content="#2b1d4e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="preload" href="fonts/fredoka-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/fredoka-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin />
+  <script>try{if(JSON.parse(localStorage.getItem('pp:fontStyle'))==='cartoon')document.documentElement.dataset.font='cartoon'}catch(e){}</script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- floating background doodles -->
+  <div class="bg-doodles" aria-hidden="true">
+    <span>🍿</span><span>🎬</span><span>⭐</span><span>🥤</span><span>🎧</span><span>🍕</span><span>📺</span><span>✨</span>
+  </div>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobby" class="screen active">
+    <div class="lobby-card pop-in">
+      <div class="logo">
+        <div class="logo-bucket">🍿</div>
+        <h1>Popcorn<span>Party</span></h1>
+        <p class="tagline" id="tagline">Movie night with friends, no couch sharing required.</p>
+      </div>
+
+      <label class="field">
+        <span>Your name</span>
+        <input id="nameInput" maxlength="24" placeholder="e.g. Captain Popcorn" autocomplete="nickname" />
+      </label>
+
+      <div class="field">
+        <span>Pick your avatar</span>
+        <div id="avatarPicker" class="avatar-picker"></div>
+      </div>
+
+      <div class="field">
+        <span>Color</span>
+        <div id="colorPicker" class="color-picker"></div>
+      </div>
+
+      <label class="field">
+        <span>Room code</span>
+        <div class="row">
+          <input id="roomInput" maxlength="40" placeholder="spicy-samosa-42" />
+          <button id="diceBtn" class="btn icon-btn wobble-hover" title="Random room code">🎲</button>
+        </div>
+      </label>
+
+      <button id="joinBtn" class="btn big primary bounce-hover">Join the couch 🛋️</button>
+      <p class="hint">Share the room code with your friends. Everyone who enters the same code joins the same room. 🎧 Headphones recommended!</p>
+      <p id="lobbyError" class="error"></p>
+    </div>
+  </section>
+
+  <!-- ================= APP ================= -->
+  <section id="app" class="screen">
+    <!-- left: channel + members -->
+    <aside class="sidebar">
+      <div class="room-header">
+        <div class="room-icon">🍿</div>
+        <div class="room-meta">
+          <div class="room-name" id="roomName">room</div>
+          <button class="link-btn" id="copyInvite">🔗 Copy invite link</button>
+        </div>
+      </div>
+
+      <div class="channel">
+        <div class="channel-title">🔊 The Couch <span id="memberCount" class="pill">0</span></div>
+        <ul id="memberList" class="member-list"></ul>
+      </div>
+
+      <div class="tip-box" id="tipBox"></div>
+
+      <!-- user panel (like discord bottom-left) -->
+      <div class="user-panel">
+        <div class="me">
+          <div class="avatar sm" id="meAvatar">🐸</div>
+          <div class="me-text">
+            <div class="me-name" id="meName">You</div>
+            <div class="me-status" id="meStatus">Voice connected</div>
+          </div>
+        </div>
+        <div class="panel-btns">
+          <button id="muteBtn" class="ctl" title="Mute (M)">🎙️</button>
+          <button id="deafBtn" class="ctl" title="Deafen (D)">🎧</button>
+          <button id="settingsBtn" class="ctl" title="Settings">⚙️</button>
+          <button id="leaveBtn" class="ctl danger" title="Leave">🚪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- center: big screen -->
+    <main class="theater">
+      <div class="stage-bar">
+        <div class="now-playing">
+          <span class="np-dot" id="npDot"></span>
+          <span id="npText">The Big Screen is empty</span>
+        </div>
+        <div class="stage-tools">
+          <label class="vol" title="Screen volume">🔈<input type="range" id="stageVolume" min="0" max="1" step="0.01" value="1" /></label>
+          <button class="btn small" id="theaterBtn" title="Theater mode (T)">🎭 Theater</button>
+          <button class="btn small" id="fullscreenBtn" title="Fullscreen (F)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Fullscreen</button>
+          <button class="btn small danger" id="stopStageBtn" hidden><svg class="ico solid" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Stop</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="curtain left"></div>
+        <div class="curtain right"></div>
+
+        <!-- idle -->
+        <div class="stage-idle" id="stageIdle">
+          <div class="idle-mascot">🍿</div>
+          <h2>What are we watching?</h2>
+          <p>Pick a source and it plays on everyone's screen.</p>
+          <div class="source-btns">
+            <button class="source-btn" id="srcScreen"><span>🖥️</span><b>Share screen / tab</b><small>Any website, app or game</small></button>
+            <button class="source-btn" id="srcFile"><span>🎬</span><b>Play a movie file</b><small>MP4 / WebM in full quality</small></button>
+            <button class="source-btn" id="srcYT"><span>▶️</span><b>YouTube</b><small>Synced for everyone</small></button>
+          </div>
+        </div>
+
+        <video id="stageVideo" playsinline autoplay hidden></video>
+        <video id="fileVideo" playsinline controls hidden></video>
+        <div id="ytWrap" hidden><div id="ytPlayer"></div></div>
+        <button id="unmuteOverlay" class="unmute-overlay" hidden>🔊 Click to turn on sound</button>
+
+        <div class="reaction-layer" id="reactionLayer"></div>
+        <input type="file" id="fileInput" accept="video/*,.mkv" hidden />
+      </div>
+
+      <!-- couch: friends sitting -->
+      <div class="couch-wrap">
+        <div class="couch" id="couch"></div>
+        <div class="reaction-bar" id="reactionBar"></div>
+      </div>
+    </main>
+
+    <!-- right: chat + soundboard -->
+    <aside class="chatbar">
+      <div class="tabs">
+        <button class="tab active" data-tab="chat">💬 Chat</button>
+        <button class="tab" data-tab="sounds">🔊 Soundboard</button>
+      </div>
+      <div class="tab-panel active" id="tab-chat">
+        <ul id="chatList" class="chat-list"></ul>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" maxlength="500" placeholder="Say something... 🍿" autocomplete="off" />
+          <button class="btn primary small" type="submit" title="Send" aria-label="Send"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+        </form>
+      </div>
+      <div class="tab-panel" id="tab-sounds">
+        <p class="hint">Everyone in the room hears these. No spamming: 2.5 second cooldown 😤</p>
+        <div id="soundGrid" class="sound-grid"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+  <div class="modal-back" id="settingsModal" hidden>
+    <div class="modal pop-in">
+      <div class="modal-head">
+        <h2>⚙️ Voice &amp; Video Settings</h2>
+        <button class="ctl" data-close title="Close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="set-group">
+          <h3>🎙️ Microphone</h3>
+          <select id="micSelect"></select>
+          <label class="slider-row">Input volume <input type="range" id="inputGain" min="0" max="2" step="0.05" value="1" /></label>
+          <div class="meter"><div id="micMeter"></div></div>
+          <button class="btn small" id="micTestBtn">🔁 Hear yourself (mic test)</button>
+        </div>
+        <div class="set-group">
+          <h3>🎧 Headphones / Speakers</h3>
+          <select id="speakerSelect"></select>
+          <p class="hint" id="sinkHint"></p>
+          <label class="slider-row">Output volume <input type="range" id="outputVol" min="0" max="1" step="0.01" value="1" /></label>
+          <button class="btn small" id="speakerTestBtn">🔔 Play test sound</button>
+        </div>
+        <div class="set-group">
+          <h3>🧽 Voice processing</h3>
+          <label class="check"><input type="checkbox" id="optNoise" checked /> Noise suppression (removes fan and background noise)</label>
+          <label class="check"><input type="checkbox" id="optEcho" checked /> Echo cancellation</label>
+          <label class="check"><input type="checkbox" id="optAgc" checked /> Automatic gain control</label>
+          <label class="check"><input type="checkbox" id="optPtt" /> Push-to-talk (hold <kbd>V</kbd> to talk)</label>
+        </div>
+        <div class="set-group">
+          <h3>🔤 Text style</h3>
+          <div class="quality-pick two" id="fontPick">
+            <label><input type="radio" name="fs" value="crisp" /> <b>Crisp</b><small>System font for reading text (sharpest)</small></label>
+            <label><input type="radio" name="fs" value="cartoon" /> <b>Cartoon</b><small>Fredoka font everywhere</small></label>
+          </div>
+          <p class="hint">Want everything bigger or smaller? Press <kbd>Ctrl</kbd> + <kbd>+</kbd> or <kbd>Ctrl</kbd> + <kbd>−</kbd>.</p>
+        </div>
+        <div class="set-group">
+          <h3>📺 Stream quality (when you share)</h3>
+          <div class="quality-pick" id="qualityPick">
+            <label><input type="radio" name="q" value="hd" /> <b>HD</b><small>720p · 30fps · 3 Mbps</small></label>
+            <label><input type="radio" name="q" value="fhd" checked /> <b>Full HD</b><small>1080p · 60fps · 8 Mbps</small></label>
+            <label><input type="radio" name="q" value="ultra" /> <b>Ultra 🔥</b><small>1440p · 60fps · 16 Mbps</small></label>
+          </div>
+          <p class="hint">You upload a separate stream to each friend. 5 friends × 8 Mbps ≈ 40 Mbps upload. On a slow connection, choose HD.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-back" id="ytModal" hidden>
+    <div class="modal pop-in small">
+      <div class="modal-head">
+        <h2>▶️ Paste a YouTube link</h2>
+        <button class="ctl" data-close title="Close" aria-label="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <input id="ytInput" placeholder="https://youtube.com/watch?v=..." />
+        <p class="hint">Everyone streams YouTube on their own connection in full quality. Play, pause and seek stay in sync.</p>
+        <button class="btn primary" id="ytGo">Play it! 🚀</button>
+        <p class="error" id="ytError"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="msgMenu" class="ctx-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-act="copy">📋 Copy text</button>
+    <button type="button" role="menuitem" data-act="delete" class="danger">🗑️ Delete message</button>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+  <div id="volPop" class="vol-pop" hidden></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="sounds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
