@@ -1,0 +1,12 @@
+{
+  "name": "PopcornParty",
+  "short_name": "PopcornParty",
+  "description": "Dosto ke saath voice chat + shared big screen for movies & YouTube",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#2b1d4e",
+  "theme_color": "#2b1d4e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
